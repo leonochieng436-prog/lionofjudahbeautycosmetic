@@ -1,0 +1,103 @@
+@import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --font-playfair: "Playfair Display", Georgia, "Times New Roman", serif;
+    --font-inter: "Montserrat", "Segoe UI", Arial, sans-serif;
+  }
+  html {
+    scroll-behavior: smooth;
+  }
+  body {
+    @apply bg-paper text-ink font-body antialiased;
+    font-family: 'Montserrat', sans-serif;
+    line-height: 1.6;
+    letter-spacing: 0.015em;
+  }
+  h1, h2, h3, h4 {
+    @apply font-display;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+  }
+  ::selection {
+    @apply bg-brand-blue/20;
+  }
+  :focus-visible {
+    outline: 2px solid #1683FF;
+    outline-offset: 2px;
+  }
+}
+
+@layer components {
+  .container-edge {
+    @apply mx-auto w-full max-w-8xl px-5 sm:px-8 lg:px-12;
+  }
+  .btn-primary {
+    @apply inline-flex items-center justify-center gap-2 bg-brand-blue text-white font-body font-semibold text-sm tracking-wide px-7 py-3.5 transition-all duration-200 hover:bg-white hover:text-brand-blue border border-brand-blue;
+    font-family: 'Montserrat', sans-serif;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+  .btn-secondary {
+    @apply inline-flex items-center justify-center gap-2 bg-transparent text-white font-body font-semibold text-sm tracking-wide px-7 py-3.5 border border-white/40 transition-all duration-200 hover:border-white hover:bg-white/10;
+    font-family: 'Montserrat', sans-serif;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+  .btn-dark {
+    @apply inline-flex items-center justify-center gap-2 bg-ink text-white font-body font-semibold text-sm tracking-wide px-7 py-3.5 transition-all duration-200 hover:bg-brand-blue border border-ink hover:border-brand-blue;
+    font-family: 'Montserrat', sans-serif;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+  .btn-outline-dark {
+    @apply inline-flex items-center justify-center gap-2 bg-transparent text-ink font-body font-semibold text-sm tracking-wide px-7 py-3.5 border border-ink/70 transition-all duration-200 hover:border-brand-blue hover:text-brand-blue;
+    font-family: 'Montserrat', sans-serif;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+  .eyebrow {
+    @apply text-xs font-body font-semibold tracking-[0.25em] uppercase text-brand-blue;
+    font-family: 'Montserrat', sans-serif;
+  }
+  .section-pad {
+    @apply py-16 sm:py-8;
+  }
+}
+
+@layer utilities {
+  .scrollbar-none::-webkit-scrollbar {
+    display: none;
+  }
+  .scrollbar-none {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+  .text-balance {
+    text-wrap: balance;
+  }
+
+  .brands-marquee {
+    animation: brands-marquee 32s linear infinite;
+  }
+
+  @keyframes brands-marquee {
+    from {
+      transform: translateX(-50%);
+    }
+    to {
+      transform: translateX(0);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .brands-marquee {
+      animation: none;
+      transform: translateX(0);
+    }
+  }
+}
