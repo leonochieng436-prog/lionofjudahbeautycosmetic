@@ -13,16 +13,26 @@ import {
   saveAddress,
   saveProfile,
 } from "@/lib/orders";
+<<<<<<< HEAD
 import { Order, Product } from "@/lib/types";
 import { formatKES, cx } from "@/lib/utils";
 import ProductGrid from "@/components/shop/ProductGrid";
 import { useCart } from "@/context/CartContext";
+=======
+import { Order } from "@/lib/types";
+import { getProductById } from "@/lib/products";
+import { formatKES, cx } from "@/lib/utils";
+import ProductGrid from "@/components/shop/ProductGrid";
+>>>>>>> 6bbdfd8b4da42a3da9c959b55d97fb679006ed86
 
 const TABS = ["Profile", "Orders", "Addresses", "Recently Viewed"] as const;
 type Tab = (typeof TABS)[number];
 
 export default function AccountPage() {
+<<<<<<< HEAD
   const { products } = useCart();
+=======
+>>>>>>> 6bbdfd8b4da42a3da9c959b55d97fb679006ed86
   const [tab, setTab] = useState<Tab>("Profile");
   const [profile, setProfile] = useState<Profile>({ fullName: "", phone: "", email: "" });
   const [orders, setOrders] = useState<Order[]>([]);
@@ -56,9 +66,13 @@ export default function AccountPage() {
     setAddresses(getAddresses());
   }
 
+<<<<<<< HEAD
   const recentProducts = recentIds
     .map((id) => products.find((product) => product.id === id))
     .filter((product): product is Product => Boolean(product));
+=======
+  const recentProducts = recentIds.map((id) => getProductById(id)).filter(Boolean) as ReturnType<typeof getProductById>[];
+>>>>>>> 6bbdfd8b4da42a3da9c959b55d97fb679006ed86
 
   return (
     <div className="container-edge section-pad !pt-8">

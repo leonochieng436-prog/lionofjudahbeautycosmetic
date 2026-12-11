@@ -1,14 +1,26 @@
 "use client";
 
 import Link from "next/link";
+<<<<<<< HEAD
 import { useCart } from "@/context/CartContext";
 import { useWishlist } from "@/context/WishlistContext";
+=======
+import { useWishlist } from "@/context/WishlistContext";
+import { getProductById } from "@/lib/products";
+import { Product } from "@/lib/types";
+>>>>>>> 6bbdfd8b4da42a3da9c959b55d97fb679006ed86
 import ProductGrid from "@/components/shop/ProductGrid";
 
 export default function WishlistPage() {
   const { ids } = useWishlist();
+<<<<<<< HEAD
   const { products: catalog } = useCart();
   const products = catalog.filter((product) => ids.includes(product.id));
+=======
+  const products = ids
+    .map((id) => getProductById(id))
+    .filter((p): p is Product => Boolean(p));
+>>>>>>> 6bbdfd8b4da42a3da9c959b55d97fb679006ed86
 
   if (products.length === 0) {
     return (

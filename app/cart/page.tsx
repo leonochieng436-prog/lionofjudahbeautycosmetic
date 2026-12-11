@@ -2,11 +2,19 @@
 
 import Link from "next/link";
 import { useCart } from "@/context/CartContext";
+<<<<<<< HEAD
+=======
+import { getProductById } from "@/lib/products";
+>>>>>>> 6bbdfd8b4da42a3da9c959b55d97fb679006ed86
 import { formatKES, FREE_DELIVERY_THRESHOLD } from "@/lib/utils";
 import PlaceholderImage from "@/components/ui/PlaceholderImage";
 
 export default function CartPage() {
+<<<<<<< HEAD
   const { items, subtotal, deliveryFee, total, updateQuantity, removeItem, getProduct } = useCart();
+=======
+  const { items, subtotal, deliveryFee, total, updateQuantity, removeItem } = useCart();
+>>>>>>> 6bbdfd8b4da42a3da9c959b55d97fb679006ed86
 
   if (items.length === 0) {
     return (
@@ -45,7 +53,11 @@ export default function CartPage() {
 
           <div className="flex flex-col divide-y divide-line/10 border-y border-line/10">
             {items.map((item) => {
+<<<<<<< HEAD
               const product = getProduct(item.productId);
+=======
+              const product = getProductById(item.productId);
+>>>>>>> 6bbdfd8b4da42a3da9c959b55d97fb679006ed86
               if (!product) return null;
               return (
                 <div key={item.productId} className="flex gap-4 py-5">

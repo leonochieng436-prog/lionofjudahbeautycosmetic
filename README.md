@@ -33,10 +33,16 @@ Use the international format, digits only (no `+`, spaces or dashes). This numbe
 - **Home** — announcement bar, hero slider (5 rotating promotional slides), trust bar, shop by
   category, best sellers, promo banner, why shop with us, the beauty edit, customer reviews,
   newsletter signup, social grid
+<<<<<<< HEAD
 - **Shop** (`/shop`) — published products from Neon with category, brand, price and stock filters;
   categories and brands are derived from published products, while homepage feature lists remain
   curated; sort by featured, newest, price, popularity and discount; `?category=` and `?sort=` are
   shareable URL params; `?category=deals` shows everything currently on sale
+=======
+- **Shop** (`/shop`) — category, brand, price, rating and stock filters; sort by featured, newest,
+  price, rating, popularity and discount; `?category=` and `?sort=` are shareable URL params;
+  `?category=deals` shows everything currently on sale
+>>>>>>> 6bbdfd8b4da42a3da9c959b55d97fb679006ed86
 - **Product details** (`/product/[slug]`) — gallery, quantity selector, Add to Cart / Buy Now /
   Order via WhatsApp, wishlist, tabbed description/benefits/ingredients/how-to-use/shipping/
   reviews, related products, Product schema (JSON-LD)
@@ -96,6 +102,7 @@ categories) and **no backend** — it's a frontend storefront you can point at a
 - **Account** has no real authentication — it's a single local profile per device, matching the
   brief's request to keep the customer area simple (not a back-office).
 
+<<<<<<< HEAD
 ## Administration
 
 The protected administration area is available at `/admin`; first-time setup is available at
@@ -123,6 +130,11 @@ only permitted while no administrator account exists.
 ## Tech
 
 - Next.js 16 (App Router, TypeScript)
+=======
+## Tech
+
+- Next.js 14 (App Router, TypeScript)
+>>>>>>> 6bbdfd8b4da42a3da9c959b55d97fb679006ed86
 - Tailwind CSS (custom design tokens, no UI kit)
 - React Context for cart / wishlist / toasts — no external state library
 - Zero backend dependencies — deployable as-is to Vercel, Netlify, or any Node host

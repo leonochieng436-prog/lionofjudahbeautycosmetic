@@ -4,6 +4,10 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCart } from "@/context/CartContext";
+<<<<<<< HEAD
+=======
+import { getProductById } from "@/lib/products";
+>>>>>>> 6bbdfd8b4da42a3da9c959b55d97fb679006ed86
 import { formatKES } from "@/lib/utils";
 import { generateOrderId } from "@/lib/utils";
 import { saveOrder } from "@/lib/orders";
@@ -20,7 +24,11 @@ const emptyDetails: CustomerDetails = {
 };
 
 export default function CheckoutPage() {
+<<<<<<< HEAD
   const { items, subtotal, deliveryFee, total, clearCart, getProduct } = useCart();
+=======
+  const { items, subtotal, deliveryFee, total, clearCart } = useCart();
+>>>>>>> 6bbdfd8b4da42a3da9c959b55d97fb679006ed86
   const [form, setForm] = useState<CustomerDetails>(emptyDetails);
   const [errors, setErrors] = useState<Partial<Record<keyof CustomerDetails, string>>>({});
   const router = useRouter();
@@ -52,16 +60,41 @@ export default function CheckoutPage() {
     return Object.keys(next).length === 0;
   }
 
+<<<<<<< HEAD
   async function handleSubmit(e: React.FormEvent) {
+=======
+  function handleSubmit(e: React.FormEvent) {
+>>>>>>> 6bbdfd8b4da42a3da9c959b55d97fb679006ed86
     e.preventDefault();
     if (!validate()) return;
 
     const orderId = generateOrderId();
+<<<<<<< HEAD
+=======
+    const lineItems: OrderLineItem[] = items
+      .map((item) => {
+        const product = getProductById(item.productId);
+        if (!product) return null;
+        return {
+          productId: product.id,
+          name: product.name,
+          brand: product.brand,
+          quantity: item.quantity,
+          price: product.price,
+        };
+      })
+      .filter(Boolean) as OrderLineItem[];
+
+>>>>>>> 6bbdfd8b4da42a3da9c959b55d97fb679006ed86
     const now = new Date().toISOString();
     const order: Order = {
       id: orderId,
       customer: form,
+<<<<<<< HEAD
       items: [],
+=======
+      items: lineItems,
+>>>>>>> 6bbdfd8b4da42a3da9c959b55d97fb679006ed86
       subtotal,
       deliveryFee,
       total,
@@ -70,6 +103,7 @@ export default function CheckoutPage() {
       updatedAt: now,
     };
 
+<<<<<<< HEAD
     let confirmedOrderId = orderId;
     try {
       const response = await fetch("/api/orders", {
@@ -114,6 +148,23 @@ export default function CheckoutPage() {
       window.alert("Unable to create the order. Please try again.");
       return;
     }
+=======
+    saveOrder(order);
+
+    const message = buildCartOrderMessage({
+      orderId,
+      items: lineItems,
+      subtotal,
+      deliveryFee,
+      total,
+      customer: form,
+    });
+    const whatsappUrl = buildWhatsAppUrl(message);
+
+    window.open(whatsappUrl, "_blank", "noopener,noreferrer");
+    clearCart();
+    router.push(`/order-confirmation?orderId=${encodeURIComponent(orderId)}&whatsapp=${encodeURIComponent(whatsappUrl)}`);
+>>>>>>> 6bbdfd8b4da42a3da9c959b55d97fb679006ed86
   }
 
   return (
@@ -191,7 +242,11 @@ export default function CheckoutPage() {
             <h2 className="font-display text-lg text-ink">Order Summary</h2>
             <div className="mt-5 flex flex-col gap-4">
               {items.map((item) => {
+<<<<<<< HEAD
                 const product = getProduct(item.productId);
+=======
+                const product = getProductById(item.productId);
+>>>>>>> 6bbdfd8b4da42a3da9c959b55d97fb679006ed86
                 if (!product) return null;
                 return (
                   <div key={item.productId} className="flex justify-between gap-3 text-sm">

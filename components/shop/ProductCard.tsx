@@ -6,6 +6,10 @@ import { discountPercent, formatKES } from "@/lib/utils";
 import { useCart } from "@/context/CartContext";
 import { useWishlist } from "@/context/WishlistContext";
 import PlaceholderImage from "@/components/ui/PlaceholderImage";
+<<<<<<< HEAD
+=======
+import Rating from "@/components/ui/Rating";
+>>>>>>> 6bbdfd8b4da42a3da9c959b55d97fb679006ed86
 import Badge from "@/components/ui/Badge";
 
 export default function ProductCard({ product }: { product: Product }) {
@@ -15,7 +19,11 @@ export default function ProductCard({ product }: { product: Product }) {
   const wishlisted = isWishlisted(product.id);
 
   return (
+<<<<<<< HEAD
     <div className="group relative flex flex-col bg-white">
+=======
+    <div className="group relative flex flex-col border border-line/20 bg-white transition-shadow hover:shadow-card">
+>>>>>>> 6bbdfd8b4da42a3da9c959b55d97fb679006ed86
       <div className="relative aspect-square w-full overflow-hidden">
         <Link href={`/product/${product.slug}`} className="block h-full w-full">
           <PlaceholderImage
@@ -52,7 +60,11 @@ export default function ProductCard({ product }: { product: Product }) {
 
         <button
           type="button"
+<<<<<<< HEAD
           onClick={() => addItem(product.id, 1, product)}
+=======
+          onClick={() => addItem(product.id)}
+>>>>>>> 6bbdfd8b4da42a3da9c959b55d97fb679006ed86
           className="absolute inset-x-2.5 bottom-2.5 translate-y-2 bg-ink py-2.5 text-center text-xs font-semibold tracking-wide text-white opacity-0 transition-all duration-200 hover:bg-brand-blue group-hover:translate-y-0 group-hover:opacity-100 sm:block hidden"
         >
           ADD TO CART
@@ -69,6 +81,10 @@ export default function ProductCard({ product }: { product: Product }) {
         >
           {product.name}
         </Link>
+<<<<<<< HEAD
+=======
+        <Rating value={product.rating} count={product.reviewsCount} />
+>>>>>>> 6bbdfd8b4da42a3da9c959b55d97fb679006ed86
         <div className="mt-1 flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
           <span className="text-[13px] font-semibold text-ink sm:text-sm">{formatKES(product.price)}</span>
           {product.oldPrice && (
@@ -78,7 +94,11 @@ export default function ProductCard({ product }: { product: Product }) {
         </div>
         <button
           type="button"
+<<<<<<< HEAD
           onClick={() => addItem(product.id, 1, product)}
+=======
+          onClick={() => addItem(product.id)}
+>>>>>>> 6bbdfd8b4da42a3da9c959b55d97fb679006ed86
           className="mt-2 w-full border border-ink py-2.5 text-[11px] font-semibold tracking-wide text-ink transition-colors hover:bg-ink hover:text-white sm:hidden"
         >
           ADD TO CART

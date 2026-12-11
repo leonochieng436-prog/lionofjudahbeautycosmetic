@@ -7,6 +7,10 @@ import { discountPercent, formatKES } from "@/lib/utils";
 import { useCart } from "@/context/CartContext";
 import { useWishlist } from "@/context/WishlistContext";
 import { buildProductInquiryMessage, buildWhatsAppUrl } from "@/lib/whatsapp";
+<<<<<<< HEAD
+=======
+import Rating from "@/components/ui/Rating";
+>>>>>>> 6bbdfd8b4da42a3da9c959b55d97fb679006ed86
 import Badge from "@/components/ui/Badge";
 
 export default function ProductInfo({ product }: { product: Product }) {
@@ -20,7 +24,11 @@ export default function ProductInfo({ product }: { product: Product }) {
   const whatsappHref = buildWhatsAppUrl(buildProductInquiryMessage(product));
 
   function handleBuyNow() {
+<<<<<<< HEAD
     addItem(product.id, qty, product);
+=======
+    addItem(product.id, qty);
+>>>>>>> 6bbdfd8b4da42a3da9c959b55d97fb679006ed86
     router.push("/cart");
   }
 
@@ -35,6 +43,13 @@ export default function ProductInfo({ product }: { product: Product }) {
       <span className="mt-4 text-xs font-semibold uppercase tracking-wide text-muted">{product.brand}</span>
       <h1 className="mt-1 font-display text-2xl font-semibold text-ink sm:text-3xl">{product.name}</h1>
 
+<<<<<<< HEAD
+=======
+      <div className="mt-3">
+        <Rating value={product.rating} count={product.reviewsCount} size="md" />
+      </div>
+
+>>>>>>> 6bbdfd8b4da42a3da9c959b55d97fb679006ed86
       <div className="mt-5 flex items-baseline gap-3">
         <span className="text-2xl font-semibold text-ink">{formatKES(product.price)}</span>
         {product.oldPrice && (
@@ -81,7 +96,11 @@ export default function ProductInfo({ product }: { product: Product }) {
           <button
             type="button"
             disabled={!inStock}
+<<<<<<< HEAD
             onClick={() => addItem(product.id, qty, product)}
+=======
+            onClick={() => addItem(product.id, qty)}
+>>>>>>> 6bbdfd8b4da42a3da9c959b55d97fb679006ed86
             className="btn-outline-dark flex-1 disabled:cursor-not-allowed disabled:opacity-40"
           >
             ADD TO CART

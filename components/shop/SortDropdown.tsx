@@ -5,6 +5,10 @@ export type SortValue =
   | "newest"
   | "price-asc"
   | "price-desc"
+<<<<<<< HEAD
+=======
+  | "rating"
+>>>>>>> 6bbdfd8b4da42a3da9c959b55d97fb679006ed86
   | "popular"
   | "discount";
 
@@ -13,6 +17,10 @@ const OPTIONS: { value: SortValue; label: string }[] = [
   { value: "newest", label: "Newest" },
   { value: "price-asc", label: "Price: Low to High" },
   { value: "price-desc", label: "Price: High to Low" },
+<<<<<<< HEAD
+=======
+  { value: "rating", label: "Best Rated" },
+>>>>>>> 6bbdfd8b4da42a3da9c959b55d97fb679006ed86
   { value: "popular", label: "Most Popular" },
   { value: "discount", label: "Discount" },
 ];
