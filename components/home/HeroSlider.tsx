@@ -17,10 +17,6 @@ const SLIDES: Slide[] = [
     headline: (
       <>
         YOUR BEAUTY.
-<<<<<<< HEAD
-=======
-        
->>>>>>> 6bbdfd8b4da42a3da9c959b55d97fb679006ed86
         <br />
         YOUR <span className="text-brand-blue">POWER.</span>
       </>
@@ -64,54 +60,33 @@ export default function HeroSlider() {
   const [index, setIndex] = useState(0);
 
   useEffect(() => {
-<<<<<<< HEAD
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-=======
->>>>>>> 6bbdfd8b4da42a3da9c959b55d97fb679006ed86
     const id = setInterval(() => setIndex((i) => (i + 1) % SLIDES.length), 5000);
     return () => clearInterval(id);
   }, []);
 
-<<<<<<< HEAD
   const activeIndex = index % SLIDES.length;
   const slide = SLIDES[activeIndex];
 
   return (
     <section
       aria-label="Featured collections"
-=======
-  const slide = SLIDES[index];
-
-  return (
-    <section
->>>>>>> 6bbdfd8b4da42a3da9c959b55d97fb679006ed86
       className="relative flex h-[70vh] items-center overflow-hidden"
       style={{
         backgroundImage:
           'linear-gradient(90deg, rgba(5, 5, 5, 0.9) 0%, rgba(5, 5, 5, 0.72) 36%, rgba(5, 5, 5, 0.12) 78%, transparent 100%), url("/images/hero2.jpeg")',
         backgroundPosition: "center",
         backgroundSize: "cover",
-<<<<<<< HEAD
         backgroundRepeat: "no-repeat",
       }}
     >
       <div className="container-edge relative z-10 py-20">
         <div key={index} aria-live="polite" className="max-w-xl animate-slideUp">
-=======
-      }}
-    >
-      <div className="container-edge relative z-10 py-20">
-        <div key={index} className="max-w-xl animate-slideUp">
->>>>>>> 6bbdfd8b4da42a3da9c959b55d97fb679006ed86
           <p className="eyebrow mb-5">{slide.eyebrow}</p>
           <h1 className="text-balance font-display text-4xl font-semibold leading-[1.08] text-white sm:text-5xl lg:text-6xl">
             {slide.headline}
           </h1>
-<<<<<<< HEAD
           <p className="mt-6 max-w-md text-sm leading-relaxed text-white/80 sm:text-base">{slide.subtitle}</p>
-=======
-          <p className="mt-6 max-w-md text-[15px] leading-relaxed text-white/70">{slide.subtitle}</p>
->>>>>>> 6bbdfd8b4da42a3da9c959b55d97fb679006ed86
           <div className="mt-9 flex flex-wrap gap-3">
             <Link href={slide.primary.href} className="btn-primary">
               {slide.primary.label}
@@ -142,23 +117,14 @@ export default function HeroSlider() {
         </svg>
       </button>
 
-<<<<<<< HEAD
       <div className="absolute bottom-6 left-1/2 z-10 flex -translate-x-1/2 gap-2" role="group" aria-label="Choose a featured collection">
-=======
-      <div className="absolute bottom-6 left-1/2 z-10 flex -translate-x-1/2 gap-2">
->>>>>>> 6bbdfd8b4da42a3da9c959b55d97fb679006ed86
         {SLIDES.map((_, i) => (
           <button
             key={i}
             aria-label={`Go to slide ${i + 1}`}
             onClick={() => setIndex(i)}
-<<<<<<< HEAD
             className={`h-2.5 rounded-full transition-all ${
               i === activeIndex ? "w-7 bg-brand-blue" : "w-1.5 bg-white/35"
-=======
-            className={`h-1.5 rounded-full transition-all ${
-              i === index ? "w-7 bg-brand-blue" : "w-1.5 bg-white/35"
->>>>>>> 6bbdfd8b4da42a3da9c959b55d97fb679006ed86
             }`}
           />
         ))}

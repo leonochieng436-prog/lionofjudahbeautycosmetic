@@ -46,13 +46,10 @@ export function slugToTitle(slug: string): string {
     .join(" ");
 }
 
-<<<<<<< HEAD
 export function getCategoryLabel(category: string): string {
   return CATEGORY_LABELS[category as Category] ?? slugToTitle(category);
 }
 
-=======
->>>>>>> 6bbdfd8b4da42a3da9c959b55d97fb679006ed86
 const FREE_DELIVERY_THRESHOLD = 5000;
 const STANDARD_DELIVERY_FEE = 300;
 

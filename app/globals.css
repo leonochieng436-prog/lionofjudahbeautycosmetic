@@ -5,13 +5,10 @@
 @tailwind utilities;
 
 @layer base {
-<<<<<<< HEAD
   :root {
     --font-playfair: "Playfair Display", Georgia, "Times New Roman", serif;
     --font-inter: "Montserrat", "Segoe UI", Arial, sans-serif;
   }
-=======
->>>>>>> 6bbdfd8b4da42a3da9c959b55d97fb679006ed86
   html {
     scroll-behavior: smooth;
   }

@@ -1,22 +1,11 @@
 "use client";
 
-<<<<<<< HEAD
 import { getCategoryLabel, cx } from "@/lib/utils";
 
 export interface FilterState {
   category: string;
   brands: string[];
   priceRange: string;
-=======
-import { Category } from "@/lib/types";
-import { CATEGORY_LABELS, CATEGORY_LIST, cx } from "@/lib/utils";
-
-export interface FilterState {
-  category: Category | "all";
-  brands: string[];
-  priceRange: string;
-  minRating: number;
->>>>>>> 6bbdfd8b4da42a3da9c959b55d97fb679006ed86
   inStockOnly: boolean;
 }
 
@@ -33,10 +22,7 @@ interface FiltersProps {
   onChange: (next: Partial<FilterState>) => void;
   onReset: () => void;
   brandOptions: string[];
-<<<<<<< HEAD
   categories: string[];
-=======
->>>>>>> 6bbdfd8b4da42a3da9c959b55d97fb679006ed86
   className?: string;
 }
 
@@ -49,11 +35,7 @@ function FilterSection({ title, children }: { title: string; children: React.Rea
   );
 }
 
-<<<<<<< HEAD
 export default function Filters({ filters, onChange, onReset, brandOptions, categories, className }: FiltersProps) {
-=======
-export default function Filters({ filters, onChange, onReset, brandOptions, className }: FiltersProps) {
->>>>>>> 6bbdfd8b4da42a3da9c959b55d97fb679006ed86
   return (
     <div className={cx("flex flex-col", className)}>
       <div className="mb-2 flex items-center justify-between">
@@ -75,11 +57,7 @@ export default function Filters({ filters, onChange, onReset, brandOptions, clas
             />
             All Categories
           </label>
-<<<<<<< HEAD
           {categories.map((cat) => (
-=======
-          {CATEGORY_LIST.map((cat) => (
->>>>>>> 6bbdfd8b4da42a3da9c959b55d97fb679006ed86
             <label key={cat} className="flex items-center gap-2 text-sm text-ink/80">
               <input
                 type="radio"
@@ -88,11 +66,7 @@ export default function Filters({ filters, onChange, onReset, brandOptions, clas
                 onChange={() => onChange({ category: cat })}
                 className="accent-brand-blue"
               />
-<<<<<<< HEAD
               {getCategoryLabel(cat)}
-=======
-              {CATEGORY_LABELS[cat]}
->>>>>>> 6bbdfd8b4da42a3da9c959b55d97fb679006ed86
             </label>
           ))}
         </div>
@@ -137,26 +111,6 @@ export default function Filters({ filters, onChange, onReset, brandOptions, clas
         </div>
       </FilterSection>
 
-<<<<<<< HEAD
-=======
-      <FilterSection title="Rating">
-        <div className="flex flex-col gap-2">
-          {[0, 4, 4.5].map((r) => (
-            <label key={r} className="flex items-center gap-2 text-sm text-ink/80">
-              <input
-                type="radio"
-                name="rating"
-                checked={filters.minRating === r}
-                onChange={() => onChange({ minRating: r })}
-                className="accent-brand-blue"
-              />
-              {r === 0 ? "Any rating" : `${r}+ stars`}
-            </label>
-          ))}
-        </div>
-      </FilterSection>
-
->>>>>>> 6bbdfd8b4da42a3da9c959b55d97fb679006ed86
       <FilterSection title="Availability">
         <label className="flex items-center gap-2 text-sm text-ink/80">
           <input

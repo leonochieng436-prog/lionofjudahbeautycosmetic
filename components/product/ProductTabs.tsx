@@ -3,19 +3,12 @@
 import { useState } from "react";
 import { Product } from "@/lib/types";
 import { cx } from "@/lib/utils";
-<<<<<<< HEAD
-=======
-import Rating from "@/components/ui/Rating";
->>>>>>> 6bbdfd8b4da42a3da9c959b55d97fb679006ed86
 import { REVIEWS } from "@/lib/products";
 
 const TABS = ["Description", "Benefits", "Ingredients", "How To Use", "Shipping", "Reviews"] as const;
 type Tab = (typeof TABS)[number];
-<<<<<<< HEAD
 const PRODUCT_LABEL_NOTICE =
   "Follow the directions on the product packaging. Check the ingredient list and suitability information on the label before use.";
-=======
->>>>>>> 6bbdfd8b4da42a3da9c959b55d97fb679006ed86
 
 export default function ProductTabs({ product }: { product: Product }) {
   const [tab, setTab] = useState<Tab>("Description");
@@ -52,7 +45,6 @@ export default function ProductTabs({ product }: { product: Product }) {
           </ul>
         )}
 
-<<<<<<< HEAD
         {tab === "Ingredients" && (
           <div className="space-y-4">
             {product.ingredients && <p>{product.ingredients}</p>}
@@ -66,11 +58,6 @@ export default function ProductTabs({ product }: { product: Product }) {
             <p className="border-l-2 border-brand-blue pl-4 text-ink/70">{PRODUCT_LABEL_NOTICE}</p>
           </div>
         )}
-=======
-        {tab === "Ingredients" && <p>{product.ingredients}</p>}
-
-        {tab === "How To Use" && <p>{product.howToUse}</p>}
->>>>>>> 6bbdfd8b4da42a3da9c959b55d97fb679006ed86
 
         {tab === "Shipping" && (
           <div className="flex flex-col gap-3">
@@ -84,10 +71,6 @@ export default function ProductTabs({ product }: { product: Product }) {
           <div className="flex flex-col gap-6">
             {productReviews.map((r) => (
               <div key={r.id} className="border-b border-line/10 pb-6 last:border-0">
-<<<<<<< HEAD
-=======
-                <Rating value={r.rating} size="md" />
->>>>>>> 6bbdfd8b4da42a3da9c959b55d97fb679006ed86
                 <p className="mt-2 text-ink/80">&ldquo;{r.text}&rdquo;</p>
                 <p className="mt-2 text-xs font-semibold text-ink">{r.name}</p>
               </div>

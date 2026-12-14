@@ -1,19 +1,10 @@
 import Link from "next/link";
-<<<<<<< HEAD
 import type { Product } from "@/lib/types";
 import SectionHeading from "@/components/ui/SectionHeading";
 import ProductGrid from "@/components/shop/ProductGrid";
 
 export default function Bodycare({ products }: { products: Product[] }) {
   if (products.length === 0) return null;
-=======
-import { PRODUCTS } from "@/lib/products";
-import SectionHeading from "@/components/ui/SectionHeading";
-import ProductGrid from "@/components/shop/ProductGrid";
-
-export default function Bodycare() {
-  const products = PRODUCTS.filter((product) => product.category === "bodycare");
->>>>>>> 6bbdfd8b4da42a3da9c959b55d97fb679006ed86
 
   return (
     <section className="section-pad">

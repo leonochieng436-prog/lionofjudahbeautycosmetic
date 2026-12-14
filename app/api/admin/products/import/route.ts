@@ -9,7 +9,7 @@ export const runtime = "nodejs";
 
 const MAX_SHEET_SIZE = 5 * 1024 * 1024;
 const MAX_IMPORT_SIZE = 8 * 1024 * 1024;
-const MAX_ROWS = 200;
+const MAX_ROWS = 700;
 
 type ImportRow = {
   rowNumber: number;
@@ -175,6 +175,27 @@ export async function POST(request: Request) {
     });
   });
   if (rows.length === 0) rowErrors.push("No product rows were found");
+  const seenSkus = new Map<string, number>();
+  const seenNamesAndBrands = new Map<string, { rowNumber: number; hasSku: boolean }>();
+  for (const row of rows) {
+    const skuKey = row.sku?.trim().toLowerCase();
+    if (skuKey) {
+      const previousSkuRow = seenSkus.get(skuKey);
+      if (previousSkuRow !== undefined) {
+        rowErrors.push(`Rows ${previousSkuRow} and ${row.rowNumber}: SKU "${row.sku}" appears more than once`);
+      } else {
+        seenSkus.set(skuKey, row.rowNumber);
+      }
+    }
+
+    const nameBrandKey = `${row.name.trim().toLowerCase()}\u0000${row.brand.trim().toLowerCase()}`;
+    const previousName = seenNamesAndBrands.get(nameBrandKey);
+    if (previousName && (!skuKey || !previousName.hasSku)) {
+      rowErrors.push(`Rows ${previousName.rowNumber} and ${row.rowNumber}: the same product name and brand appears more than once without distinct SKUs`);
+    } else if (!previousName || !skuKey) {
+      seenNamesAndBrands.set(nameBrandKey, { rowNumber: row.rowNumber, hasSku: Boolean(skuKey) });
+    }
+  }
   for (const row of rows) {
     if (row.imageFilename && !uploadedImages.has(row.imageFilename)) {
       rowErrors.push(`Row ${row.rowNumber}: image "${row.imageFilename}" was not included in the upload`);
@@ -185,42 +206,180 @@ export async function POST(request: Request) {
   const db = await ensureDatabase();
   const client = await db.connect();
   const now = new Date().toISOString();
+  let createdCount = 0;
+  let updatedCount = 0;
   try {
     await client.query("BEGIN");
     const importedCategories = new Map(rows.map((row) => [
       row.category,
       row.category.split("-").map((part) => part.charAt(0).toUpperCase() + part.slice(1)).join(" "),
     ]));
-    for (const [slug, name] of importedCategories) {
-      await client.query(`
+    await client.query(`
         INSERT INTO categories (id, name, slug, visible, sort_order, created_at, updated_at)
-        VALUES ($1, $2, $1, TRUE, 100, $3, $3)
+        SELECT input.slug, input.name, input.slug, TRUE, 100, input.created_at, input.updated_at
+        FROM jsonb_to_recordset($1::jsonb) AS input(
+          slug text, name text, created_at timestamptz, updated_at timestamptz
+        )
         ON CONFLICT (slug) DO NOTHING
-      `, [slug, name, now]);
+    `, [JSON.stringify(Array.from(importedCategories, ([slug, name]) => ({
+      slug,
+      name,
+      created_at: now,
+      updated_at: now,
+    })))]);
+
+    const matchesResult = await client.query(`
+      SELECT p.id, import_key.row_number
+      FROM products p
+      JOIN jsonb_to_recordset($1::jsonb) AS import_key(
+        row_number integer, sku text, name text, brand text
+      )
+        ON (
+          import_key.sku IS NOT NULL
+          AND lower(btrim(p.sku)) = lower(btrim(import_key.sku))
+        ) OR (
+          import_key.sku IS NULL
+          AND lower(btrim(p.name)) = import_key.name
+          AND lower(btrim(p.brand)) = import_key.brand
+        )
+    `, [JSON.stringify(rows.map((row) => ({
+      row_number: row.rowNumber,
+      sku: row.sku,
+      name: row.name.trim().toLowerCase(),
+      brand: row.brand.trim().toLowerCase(),
+    })))]);
+    const matchedProducts = new Map<number, string[]>();
+    for (const match of matchesResult.rows) {
+      const rowNumber = Number(match.row_number);
+      const matches = matchedProducts.get(rowNumber) ?? [];
+      matches.push(String(match.id));
+      matchedProducts.set(rowNumber, matches);
     }
+
+    const existingProductOwners = new Map<string, number>();
+    const updatedRows: Array<{ id: string; row: ImportRow; image: string | null }> = [];
+    const newRows: Array<{ id: string; slug: string; row: ImportRow; image: string | null }> = [];
     for (const row of rows) {
-      const id = crypto.randomUUID();
-      const slug = `${slugify(row.name)}-${id.slice(0, 8)}`;
-      const image = row.imageFilename ? uploadedImages.get(row.imageFilename) ?? null : null;
+      const matches = matchedProducts.get(row.rowNumber) ?? [];
+      if (matches.length > 1) {
+        rowErrors.push(`Row ${row.rowNumber}: more than one existing product matches this SKU or name and brand`);
+        continue;
+      }
+      const existingId = matches[0];
+      if (existingId) {
+        const owner = existingProductOwners.get(existingId);
+        if (owner !== undefined) {
+          rowErrors.push(`Rows ${owner} and ${row.rowNumber}: both match the same existing product`);
+          continue;
+        }
+        existingProductOwners.set(existingId, row.rowNumber);
+        updatedRows.push({
+          id: existingId,
+          row,
+          image: row.imageFilename ? uploadedImages.get(row.imageFilename) ?? null : null,
+        });
+      } else {
+        const id = crypto.randomUUID();
+        newRows.push({
+          id,
+          slug: `${slugify(row.name)}-${id.slice(0, 8)}`,
+          row,
+          image: row.imageFilename ? uploadedImages.get(row.imageFilename) ?? null : null,
+        });
+      }
+    }
+    if (rowErrors.length) {
+      await client.query("ROLLBACK");
+      return NextResponse.json({ error: rowErrors.join(". ") }, { status: 400 });
+    }
+
+    if (updatedRows.length) {
+      await client.query(`
+        UPDATE products AS p SET
+          brand = input.brand,
+          name = input.name,
+          category = input.category,
+          price = input.price,
+          old_price = input.old_price,
+          stock = input.stock,
+          image = COALESCE(input.image, p.image),
+          images = CASE WHEN input.image IS NULL THEN p.images ELSE jsonb_build_array(input.image) END,
+          description = input.description,
+          ingredients = input.ingredients,
+          how_to_use = input.how_to_use,
+          sku = COALESCE(input.sku, p.sku),
+          updated_at = input.updated_at
+        FROM jsonb_to_recordset($1::jsonb) AS input(
+          id text, brand text, name text, category text, price numeric, old_price numeric,
+          stock integer, image text, description text, ingredients text, how_to_use text,
+          sku text, updated_at timestamptz
+        )
+        WHERE p.id = input.id
+      `, [JSON.stringify(updatedRows.map(({ id, row, image }) => ({
+        id,
+        brand: row.brand,
+        name: row.name,
+        category: row.category,
+        price: row.price,
+        old_price: row.oldPrice,
+        stock: row.stock,
+        image,
+        description: row.description,
+        ingredients: row.ingredients,
+        how_to_use: row.howToUse,
+        sku: row.sku,
+        updated_at: now,
+      })))]);
+    }
+
+    if (newRows.length) {
       await client.query(`
         INSERT INTO products (
           id, slug, brand, name, category, price, old_price, rating, reviews_count, stock,
           badges, image, images, description, benefits, ingredients, how_to_use,
           featured, published, sku, created_at, updated_at
-        ) VALUES (
-          $1,$2,$3,$4,$5,$6,$7,0,0,$8,'[]'::jsonb,$9,
-          CASE WHEN $9::text IS NULL THEN '[]'::jsonb ELSE jsonb_build_array($9::text) END,
-          $10,'[]'::jsonb,$11,$12,FALSE,TRUE,$13,$14,$14
         )
-      `, [
-        id, slug, row.brand, row.name, row.category, row.price, row.oldPrice,
-        row.stock, image, row.description, row.ingredients, row.howToUse, row.sku, now,
-      ]);
+        SELECT
+          input.id, input.slug, input.brand, input.name, input.category, input.price,
+          input.old_price, 0, 0, input.stock, '[]'::jsonb, input.image,
+          CASE WHEN input.image IS NULL THEN '[]'::jsonb ELSE jsonb_build_array(input.image) END,
+          input.description, '[]'::jsonb, input.ingredients, input.how_to_use,
+          FALSE, TRUE, input.sku, input.created_at, input.updated_at
+        FROM jsonb_to_recordset($1::jsonb) AS input(
+          id text, slug text, brand text, name text, category text, price numeric,
+          old_price numeric, stock integer, image text, description text,
+          ingredients text, how_to_use text, sku text, created_at timestamptz,
+          updated_at timestamptz
+        )
+      `, [JSON.stringify(newRows.map(({ id, slug, row, image }) => ({
+        id,
+        slug,
+        brand: row.brand,
+        name: row.name,
+        category: row.category,
+        price: row.price,
+        old_price: row.oldPrice,
+        stock: row.stock,
+        image,
+        description: row.description,
+        ingredients: row.ingredients,
+        how_to_use: row.howToUse,
+        sku: row.sku,
+        created_at: now,
+        updated_at: now,
+      })))]);
     }
+    createdCount = newRows.length;
+    updatedCount = updatedRows.length;
     await client.query(`
       INSERT INTO audit_logs (id, admin_id, action, entity_type, details, created_at)
       VALUES ($1,$2,'BULK_IMPORT','PRODUCTS',$3,$4)
-    `, [crypto.randomUUID(), admin.id, JSON.stringify({ count: rows.length, filename: sheet.name }), now]);
+    `, [crypto.randomUUID(), admin.id, JSON.stringify({
+      count: rows.length,
+      created: createdCount,
+      updated: updatedCount,
+      filename: sheet.name,
+    }), now]);
     await client.query("COMMIT");
   } catch (error) {
     await client.query("ROLLBACK");
@@ -230,5 +389,9 @@ export async function POST(request: Request) {
     client.release();
   }
 
-  return NextResponse.json({ imported: rows.length });
+  return NextResponse.json({
+    imported: rows.length,
+    created: createdCount,
+    updated: updatedCount,
+  });
 }

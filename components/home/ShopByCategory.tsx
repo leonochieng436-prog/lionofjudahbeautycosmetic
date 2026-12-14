@@ -8,7 +8,6 @@ const CATEGORY_IMAGES: Record<string, string> = {
   haircare: "/images/haircare1.jpg",
   wellness: "/images/wellness1.jpg",
   makeup: "/images/makeup1.jpg",
-<<<<<<< HEAD
   fragrance: "/images/hero1.jpeg",
   "beauty-tools": "/images/nails/drill.jpg",
 };
@@ -22,10 +21,6 @@ const CATEGORY_DESCRIPTIONS: Record<string, string> = {
   fragrance: "Find your signature scent",
   "beauty-tools": "Complete your beauty kit",
   deals: "Discover special finds",
-=======
-  fragrance: "/images/hero2.jpeg",
-  beautytools: "/images/hero1.jpeg",
->>>>>>> 6bbdfd8b4da42a3da9c959b55d97fb679006ed86
 };
 
 export default function ShopByCategory() {
@@ -35,24 +30,15 @@ export default function ShopByCategory() {
         <div className="flex flex-wrap items-end justify-between gap-2 sm:gap-4">
           <SectionHeading eyebrow="Discover" title="Shop by Category" />
           <Link href="/shop" className="text-sm font-semibold text-brand-blue hover:underline">
-<<<<<<< HEAD
             Explore all beauty →
           </Link>
         </div>
 
         <div className="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4 lg:gap-5">
-=======
-            View All Categories →
-          </Link>
-        </div>
-
-        <div className="scrollbar-none mt-5 flex snap-x gap-1 overflow-x-auto pb-4 sm:gap-5">
->>>>>>> 6bbdfd8b4da42a3da9c959b55d97fb679006ed86
           {CATEGORY_LIST.map((cat) => (
             <Link
               key={cat}
               href={`/shop?category=${cat}`}
-<<<<<<< HEAD
               className="group relative flex aspect-[4/5] min-h-0 items-end overflow-hidden bg-cover bg-center sm:aspect-[4/3]"
               style={{ backgroundImage: `url("${CATEGORY_IMAGES[cat]}")` }}
             >
@@ -70,23 +56,11 @@ export default function ShopByCategory() {
                 <span aria-hidden="true" className="mt-3 inline-block text-sm font-semibold text-white transition-transform group-hover:translate-x-1">
                   Explore <span className="text-brand-blue">→</span>
                 </span>
-=======
-              className="group relative flex h-48 w-36 shrink-0 snap-start items-end overflow-hidden border border-line/15 bg-cover bg-center sm:h-56 sm:w-50 lg:h-64 lg:w-0 lg:flex-1"
-              style={{ backgroundImage: `url("${CATEGORY_IMAGES[cat]}")` }}
-            >
-              <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-transparent transition-colors group-hover:from-black/80" />
-              <div className="relative z-10 flex w-full items-center justify-between p-4">
-                <span className="font-display text-base font-semibold text-white sm:text-lg">
-                  {CATEGORY_LABELS[cat]}
-                </span>
-                
->>>>>>> 6bbdfd8b4da42a3da9c959b55d97fb679006ed86
               </div>
             </Link>
           ))}
           <Link
             href="/shop?category=deals"
-<<<<<<< HEAD
             className="group relative flex aspect-[4/5] min-h-0 items-end overflow-hidden bg-cover bg-center sm:aspect-[4/3]"
             style={{ backgroundImage: 'url("/images/hero2.jpeg")' }}
           >
@@ -100,14 +74,6 @@ export default function ShopByCategory() {
               <span aria-hidden="true" className="mt-3 inline-block text-sm font-semibold text-white transition-transform group-hover:translate-x-1">
                 Explore <span className="text-brand-blue">→</span>
               </span>
-=======
-            className="group relative flex h-48 w-36 shrink-0 snap-start items-end overflow-hidden border border-line/15 bg-cover bg-center sm:h-56 sm:w-40 lg:h-64 lg:w-0 lg:flex-1"
-            style={{ backgroundImage: 'url("/images/hero2.jpeg")' }}
-          >
-            <div className="relative z-10 flex w-full items-center justify-between p-4">
-              <span className="font-display text-base font-semibold text-white sm:text-lg">Deals &amp; Offers</span>
-              
->>>>>>> 6bbdfd8b4da42a3da9c959b55d97fb679006ed86
             </div>
           </Link>
         </div>

@@ -14,11 +14,7 @@ export interface Product {
   slug: string;
   brand: string;
   name: string;
-<<<<<<< HEAD
   category: string;
-=======
-  category: Category;
->>>>>>> 6bbdfd8b4da42a3da9c959b55d97fb679006ed86
   price: number;
   oldPrice?: number;
   rating: number;

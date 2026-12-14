@@ -2,11 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-<<<<<<< HEAD
 import { useCart } from "@/context/CartContext";
-=======
-import { PRODUCTS } from "@/lib/products";
->>>>>>> 6bbdfd8b4da42a3da9c959b55d97fb679006ed86
 import ProductGrid from "./ProductGrid";
 
 const RECENT_KEY = "loj_recent_searches";
@@ -28,10 +24,7 @@ function pushRecent(term: string) {
 }
 
 export default function SearchClient() {
-<<<<<<< HEAD
   const { products } = useCart();
-=======
->>>>>>> 6bbdfd8b4da42a3da9c959b55d97fb679006ed86
   const searchParams = useSearchParams();
   const router = useRouter();
   const initialQuery = searchParams.get("q") || "";
@@ -51,22 +44,14 @@ export default function SearchClient() {
   const results = useMemo(() => {
     const q = query.trim().toLowerCase();
     if (!q) return [];
-<<<<<<< HEAD
     return products.filter(
-=======
-    return PRODUCTS.filter(
->>>>>>> 6bbdfd8b4da42a3da9c959b55d97fb679006ed86
       (p) =>
         p.name.toLowerCase().includes(q) ||
         p.brand.toLowerCase().includes(q) ||
         p.category.toLowerCase().includes(q.replace(/\s/g, "-")) ||
         p.category.toLowerCase().includes(q)
     );
-<<<<<<< HEAD
   }, [products, query]);
-=======
-  }, [query]);
->>>>>>> 6bbdfd8b4da42a3da9c959b55d97fb679006ed86
 
   function runSearch(term: string) {
     setQuery(term);

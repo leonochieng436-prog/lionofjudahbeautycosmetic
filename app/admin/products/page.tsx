@@ -30,24 +30,46 @@ function readImage(file: File): Promise<string> {
   });
 }
 
-async function responseMessage(response: Response): Promise<{ error?: string; imported?: number }> {
+async function responseMessage(response: Response): Promise<{
+  error?: string;
+  imported?: number;
+  created?: number;
+  updated?: number;
+}> {
   const text = await response.text();
   if (!text) return {};
   try {
-    return JSON.parse(text) as { error?: string; imported?: number };
+    return JSON.parse(text) as { error?: string; imported?: number; created?: number; updated?: number };
   } catch {
     throw new Error("The server returned an invalid response");
   }
 }
 
+async function responseError(response: Response, fallback: string): Promise<string> {
+  try {
+    const data: unknown = await response.json();
+    if (data && typeof data === "object" && "error" in data && typeof data.error === "string") {
+      return data.error;
+    }
+  } catch {
+    return fallback;
+  }
+  return fallback;
+}
+
 export default function AdminProductsPage() {
   const [products, setProducts] = useState<Product[]>([]);
   const editorDialogRef = useRef<HTMLDialogElement>(null);
+  const loadRequestId = useRef(0);
   const [search, setSearch] = useState("");
   const [editingProduct, setEditingProduct] = useState<Product | null>(null);
   const [showForm, setShowForm] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
+  const [loadingProducts, setLoadingProducts] = useState(true);
+  const [productsError, setProductsError] = useState("");
+  const [productActionMessage, setProductActionMessage] = useState("");
+  const [deletingProductId, setDeletingProductId] = useState<string | null>(null);
   const [importing, setImporting] = useState(false);
   const [importMessage, setImportMessage] = useState("");
   const [importError, setImportError] = useState("");
@@ -60,8 +82,24 @@ export default function AdminProductsPage() {
   }, [showForm]);
 
   async function load(query = "") {
-    const response = await fetch(`/api/admin/products${query ? `?search=${encodeURIComponent(query)}` : ""}`);
-    if (response.ok) setProducts(await response.json());
+    const requestId = ++loadRequestId.current;
+    setLoadingProducts(true);
+    setProductsError("");
+    try {
+      const response = await fetch(`/api/admin/products${query ? `?search=${encodeURIComponent(query)}` : ""}`);
+      if (!response.ok) {
+        throw new Error(await responseError(response, "Unable to load products"));
+      }
+      const result: unknown = await response.json();
+      if (!Array.isArray(result)) throw new Error("The server returned an invalid product list");
+      if (requestId === loadRequestId.current) setProducts(result as Product[]);
+    } catch (loadFailure) {
+      if (requestId === loadRequestId.current) {
+        setProductsError(loadFailure instanceof Error ? loadFailure.message : "Unable to load products");
+      }
+    } finally {
+      if (requestId === loadRequestId.current) setLoadingProducts(false);
+    }
   }
 
   useEffect(() => { void load(); }, []);
@@ -80,10 +118,11 @@ export default function AdminProductsPage() {
 
   async function submitProduct(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    const formElement = event.currentTarget;
     setSaving(true);
     setError("");
     try {
-      const form = new FormData(event.currentTarget);
+      const form = new FormData(formElement);
       const selectedImage = form.get("imageFile");
       const image = selectedImage instanceof File && selectedImage.size > 0
         ? await readImage(selectedImage)
@@ -115,6 +154,7 @@ export default function AdminProductsPage() {
       if (!response.ok) throw new Error(data.error || "Unable to save product");
       setShowForm(false);
       setEditingProduct(null);
+      setProductActionMessage(editingProduct ? "Product updated." : "Product added.");
       await load(search);
     } catch (submitError) {
       setError(submitError instanceof Error ? submitError.message : "Unable to save product");
@@ -125,16 +165,19 @@ export default function AdminProductsPage() {
 
   async function importProducts(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    const formElement = event.currentTarget;
     setImporting(true);
     setImportError("");
     setImportMessage("");
     try {
-      const form = new FormData(event.currentTarget);
+      const form = new FormData(formElement);
       const response = await fetch("/api/admin/products/import", { method: "POST", body: form });
       const data = await responseMessage(response);
       if (!response.ok) throw new Error(data.error || "Unable to import products");
-      setImportMessage(`Imported ${data.imported ?? 0} products successfully.`);
-      event.currentTarget.reset();
+      setImportMessage(
+        `Imported ${data.imported ?? 0} products: added ${data.created ?? 0}, updated ${data.updated ?? 0}.`
+      );
+      formElement.reset();
       await load(search);
     } catch (importFailure) {
       setImportError(importFailure instanceof Error ? importFailure.message : "Unable to import products");
@@ -155,8 +198,21 @@ export default function AdminProductsPage() {
 
   async function removeProduct(id: string) {
     if (!window.confirm("Delete this product? This cannot be undone.")) return;
-    const response = await fetch(`/api/admin/products/${id}`, { method: "DELETE" });
-    if (response.ok) await load(search);
+    setDeletingProductId(id);
+    setProductsError("");
+    setProductActionMessage("");
+    try {
+      const response = await fetch(`/api/admin/products/${id}`, { method: "DELETE" });
+      if (!response.ok) {
+        throw new Error(await responseError(response, "Unable to delete product"));
+      }
+      setProductActionMessage("Product deleted.");
+      await load(search);
+    } catch (deleteFailure) {
+      setProductsError(deleteFailure instanceof Error ? deleteFailure.message : "Unable to delete product");
+    } finally {
+      setDeletingProductId(null);
+    }
   }
 
   return (
@@ -202,9 +258,9 @@ export default function AdminProductsPage() {
             </select>
           </label>
           <AdminField label="SKU" name="sku" defaultValue={editingProduct?.sku ?? ""} />
-          <AdminField label="Price (KES)" name="price" type="number" required defaultValue={editingProduct?.price} />
-          <AdminField label="Old price" name="oldPrice" type="number" defaultValue={editingProduct?.old_price ?? ""} />
-          <AdminField label="Stock" name="stock" type="number" required defaultValue={editingProduct?.stock ?? 0} />
+          <AdminField label="Price (KES)" name="price" type="number" min={0} step="0.01" required defaultValue={editingProduct?.price} />
+          <AdminField label="Old price" name="oldPrice" type="number" min={0} step="0.01" defaultValue={editingProduct?.old_price ?? ""} />
+          <AdminField label="Stock" name="stock" type="number" min={0} step={1} required defaultValue={editingProduct?.stock ?? 0} />
           <label className="text-sm font-semibold text-ink">
             Product image (JPG, PNG, WebP; max 2 MB)
             <input name="imageFile" type="file" accept="image/jpeg,image/png,image/webp" className="mt-2 block w-full text-sm" />
@@ -233,7 +289,9 @@ export default function AdminProductsPage() {
           <div className="max-w-2xl">
             <h3 className="font-display text-xl text-ink">Import multiple products</h3>
             <p className="mt-1 text-sm text-muted">
-              Upload a CSV or Excel .xlsx sheet (up to 200 rows). Optional image files must be JPG, PNG, or WebP; match each spreadsheet&apos;s image column to an uploaded filename.
+              Upload a CSV or Excel .xlsx sheet (up to 700 rows). Existing products are updated by
+              SKU, or by product name and brand when no SKU is provided. Optional image files must
+              be JPG, PNG, or WebP; match each spreadsheet&apos;s image column to an uploaded filename.
             </p>
           </div>
           <button type="button" className="text-sm font-semibold text-brand-blue underline" onClick={downloadTemplate}>Download CSV template</button>
@@ -242,7 +300,7 @@ export default function AdminProductsPage() {
           <label className="text-sm font-semibold text-ink">CSV or Excel file (max 5 MB)
             <input name="file" type="file" accept=".csv,.xlsx,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" required className="mt-2 block w-full text-sm" />
           </label>
-          <label className="text-sm font-semibold text-ink">Product images (optional, max 2 MB each)
+          <label className="text-sm font-semibold text-ink">Product images (optional, max 2 MB each; all files combined max 8 MB)
             <input name="images" type="file" accept="image/jpeg,image/png,image/webp" multiple className="mt-2 block w-full text-sm" />
           </label>
         </div>
@@ -260,6 +318,8 @@ export default function AdminProductsPage() {
           onChange={(event) => { setSearch(event.target.value); void load(event.target.value); }}
         />
       </div>
+      {productsError && <p role="alert" className="mb-4 text-sm text-red-600">{productsError}</p>}
+      {productActionMessage && <p role="status" className="mb-4 text-sm text-green-700">{productActionMessage}</p>}
 
       <div className="overflow-x-auto border border-line/10 bg-white">
         <table className="w-full text-left text-sm">
@@ -267,7 +327,11 @@ export default function AdminProductsPage() {
             <tr><th className="px-5 py-3">Product</th><th className="px-5 py-3">Category</th><th className="px-5 py-3">Price</th><th className="px-5 py-3">Stock</th><th className="px-5 py-3">Visibility</th><th className="px-5 py-3">Actions</th></tr>
           </thead>
           <tbody>
-            {products.map((product) => (
+            {loadingProducts ? (
+              <tr><td colSpan={6} className="px-5 py-8 text-center text-muted">Loading products...</td></tr>
+            ) : products.length === 0 ? (
+              <tr><td colSpan={6} className="px-5 py-8 text-center text-muted">No products found.</td></tr>
+            ) : products.map((product) => (
               <tr key={product.id} className="border-t border-line/10">
                 <td className="px-5 py-4">
                   <div className="flex items-center gap-3">
@@ -282,7 +346,14 @@ export default function AdminProductsPage() {
                 <td className="px-5 py-4">
                   <div className="flex gap-3">
                     <button type="button" className="text-xs font-bold uppercase text-brand-blue" onClick={() => openEditForm(product)}>Edit</button>
-                    <button type="button" className="text-xs font-bold uppercase text-red-600" onClick={() => void removeProduct(product.id)}>Delete</button>
+                    <button
+                      type="button"
+                      className="text-xs font-bold uppercase text-red-600 disabled:opacity-50"
+                      onClick={() => void removeProduct(product.id)}
+                      disabled={deletingProductId === product.id}
+                    >
+                      {deletingProductId === product.id ? "Deleting..." : "Delete"}
+                    </button>
                   </div>
                 </td>
               </tr>
@@ -298,10 +369,26 @@ export default function AdminProductsPage() {
   );
 }
 
-function AdminField({ label, name, type = "text", required = false, defaultValue }: { label: string; name: string; type?: string; required?: boolean; defaultValue?: string | number }) {
+function AdminField({
+  label,
+  name,
+  type = "text",
+  required = false,
+  defaultValue,
+  min,
+  step,
+}: {
+  label: string;
+  name: string;
+  type?: string;
+  required?: boolean;
+  defaultValue?: string | number;
+  min?: number;
+  step?: number | string;
+}) {
   return (
     <label className="text-sm font-semibold text-ink">{label}
-      <input name={name} type={type} required={required} defaultValue={defaultValue} className="admin-input mt-2" />
+      <input name={name} type={type} min={min} step={step} required={required} defaultValue={defaultValue} className="admin-input mt-2" />
     </label>
   );
 }

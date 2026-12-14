@@ -2,12 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { PRODUCTS, getProductBySlug, getRelatedProducts } from "@/lib/products";
-<<<<<<< HEAD
 import { getCategoryLabel } from "@/lib/utils";
 import { getPublishedProductBySlug } from "@/lib/adminStore";
-=======
-import { CATEGORY_LABELS } from "@/lib/utils";
->>>>>>> 6bbdfd8b4da42a3da9c959b55d97fb679006ed86
 import ProductGallery from "@/components/product/ProductGallery";
 import ProductInfo from "@/components/product/ProductInfo";
 import ProductTabs from "@/components/product/ProductTabs";
@@ -24,11 +20,7 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
-<<<<<<< HEAD
   const product = getProductBySlug(slug) ?? await getPublishedProductBySlug(slug);
-=======
-  const product = getProductBySlug(slug);
->>>>>>> 6bbdfd8b4da42a3da9c959b55d97fb679006ed86
   if (!product) return { title: "Product Not Found" };
   return {
     title: `${product.brand} ${product.name}`,
@@ -42,11 +34,7 @@ export default async function ProductPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-<<<<<<< HEAD
   const product = getProductBySlug(slug) ?? await getPublishedProductBySlug(slug);
-=======
-  const product = getProductBySlug(slug);
->>>>>>> 6bbdfd8b4da42a3da9c959b55d97fb679006ed86
   if (!product) notFound();
 
   const related = getRelatedProducts(product, 4);
@@ -57,14 +45,6 @@ export default async function ProductPage({
     name: `${product.brand} ${product.name}`,
     description: product.description,
     brand: { "@type": "Brand", name: product.brand },
-<<<<<<< HEAD
-=======
-    aggregateRating: {
-      "@type": "AggregateRating",
-      ratingValue: product.rating,
-      reviewCount: product.reviewsCount,
-    },
->>>>>>> 6bbdfd8b4da42a3da9c959b55d97fb679006ed86
     offers: {
       "@type": "Offer",
       priceCurrency: "KES",
@@ -87,11 +67,7 @@ export default async function ProductPage({
         <Link href="/shop" className="hover:text-brand-blue">Shop</Link>
         <span>/</span>
         <Link href={`/shop?category=${product.category}`} className="hover:text-brand-blue">
-<<<<<<< HEAD
           {getCategoryLabel(product.category)}
-=======
-          {CATEGORY_LABELS[product.category]}
->>>>>>> 6bbdfd8b4da42a3da9c959b55d97fb679006ed86
         </Link>
         <span>/</span>
         <span className="text-ink/70">{product.name}</span>
